@@ -13,7 +13,6 @@
 - [API документация](#api-документация)
 - [Парсеры](#парсеры)
 - [База данных](#база-данных)
-- [Docker](#docker)
 - [Разработка](#разработка)
 
 ## 🎯 Описание проекта
@@ -66,7 +65,7 @@
 - **Services** — бизнес-логика и валидация
 - **Parsers** — модули парсинга с использованием Playwright
 - **API** — FastAPI endpoints для веб-интерфейса
-- **UI** — статические HTML/CSS/JS файлы
+- **Design** — статические HTML/CSS/JS файлы
 
 ## 🛠️ Технологический стек
 
@@ -88,8 +87,6 @@
 
 ### Инфраструктура
 
-- **Poetry** — управление зависимостями
-- **Docker** — контейнеризация
 - **Aerich** — миграции базы данных
 
 ## 📁 Структура проекта
@@ -139,12 +136,7 @@ lab1/
 │
 ├── migrations/             # Миграции базы данных
 ├── browse_fingerprints/    # Профили браузеров для парсинга
-├── screenshots/            # Скриншоты (для отладки)
 ├── parser_lab.sqlite       # База данных SQLite
-│
-├── Dockerfile              # Docker образ
-├── docker-compose.yml      # Docker Compose конфигурация
-├── pyproject.toml          # Poetry зависимости
 └── README.md              # Документация
 ```
 
@@ -153,22 +145,20 @@ lab1/
 ### Требования
 
 - Python 3.12+
-- Poetry
-- Docker (опционально)
 
 ### Локальная установка
 
 1. **Клонируйте репозиторий**
 
 ```bash
-git clone <repository-url>
-cd first_lab
+git clone <https://github.com/lilachtune/Developing-an-integrated-database-based-on-web-resource-parsing-for-job-searching>
+cd lab1
 ```
 
 2. **Установите зависимости**
 
 ```bash
-poetry install
+python install requirements.txt
 ```
 
 3. **Настройте переменные окружения** (опционально)
@@ -181,40 +171,10 @@ ENVIRONMENT=dev
 APP_VERSION=0.1.0
 ```
 
-4. **Инициализируйте базу данных**
-
-База данных будет создана автоматически при первом запуске. Для применения миграций:
+4. **Запустите приложение**
 
 ```bash
-poetry run aerich upgrade
-```
-
-5. **Запустите приложение**
-
-```bash
-poetry run uvicorn src.main:app --reload
-```
-
-Приложение будет доступно по адресу: `http://localhost:8000`
-
-### Запуск через Docker
-
-1. **Соберите образ**
-
-```bash
-docker-compose build
-```
-
-2. **Запустите контейнер**
-
-```bash
-docker-compose up -d
-```
-
-3. **Проверьте логи**
-
-```bash
-docker-compose logs -f
+python -m uvicorn src.main:app --reload
 ```
 
 Приложение будет доступно по адресу: `http://localhost:8000`
@@ -227,29 +187,6 @@ docker-compose logs -f
 2. Введите поисковый запрос (например, "разработчик", "менеджер")
 3. Просмотрите список найденных профессий с минимальной зарплатой и количеством предложений
 4. Нажмите "Подробнее" для просмотра всех вакансий по выбранной профессии
-
-### Парсинг вакансий
-
-Для сбора вакансий с сайтов используйте парсеры:
-
-```bash
-# HeadHunter
-poetry run python -m src.parsers.hh_parser
-
-# SuperJob
-poetry run python -m src.parsers.superjob_parser
-
-# Zarplata
-poetry run python -m src.parsers.zarplataru_parser
-```
-
-### Дедупликация вакансий
-
-После парсинга выполните дедупликацию для объединения похожих профессий:
-
-```bash
-poetry run python -m src.scripts.deduplicate_jobs_by_title
-```
 
 ## 🔌 API документация
 
@@ -441,83 +378,19 @@ Job (1) ──< (N) Vacancy (1) ──< (N) Attributes
 
 ```bash
 # Создание миграции
-poetry run aerich migrate
+python run aerich migrate
 
 # Применение миграций
-poetry run aerich upgrade
+python run aerich upgrade
 
 # Откат миграции
-poetry run aerich downgrade
-```
-
-## 🐳 Docker
-
-### Сборка образа
-
-```bash
-docker build -t vacancy-parser .
-```
-
-### Запуск через Docker Compose
-
-```bash
-# Запуск в фоне
-docker-compose up -d
-
-# Просмотр логов
-docker-compose logs -f
-
-# Остановка
-docker-compose down
+python run aerich downgrade
 ```
 
 ### Volumes
 
 - `./parser_lab.sqlite:/app/parser_lab.sqlite` — база данных
 - `./browse_fingerprints:/app/browse_fingerprints` — профили браузеров для парсинга
-
-## 🔧 Разработка
-
-### Настройка окружения разработки
-
-1. Установите dev-зависимости:
-
-```bash
-poetry install --with dev
-```
-
-2. Установите pre-commit хуки:
-
-```bash
-poetry run pre-commit install
-```
-
-### Форматирование кода
-
-```bash
-# Black (форматирование)
-poetry run black src/
-
-# isort (сортировка импортов)
-poetry run isort src/
-```
-
-### Линтинг
-
-```bash
-# Flake8
-poetry run flake8 src/
-```
-
-### Тестирование
-
-```bash
-# Запуск тестов
-poetry run pytest
-
-# С покрытием
-poetry run pytest --cov=src
-```
 
 ### Логирование
 
