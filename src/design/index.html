@@ -1,0 +1,578 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Поиск вакансий</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style>
+      :root {
+        --primary: #7c3aed;
+        --primary-light: #a78bfa;
+        --primary-dark: #5b21b6;
+        --secondary: #ec4899;
+        --bg-main: #fafafa;
+        --bg-card: #ffffff;
+        --text-dark: #1f2937;
+        --text-muted: #6b7280;
+        --border: #e5e7eb;
+        --success: #10b981;
+        --warning: #f59e0b;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        font-family:
+          "Inter",
+          system-ui,
+          -apple-system,
+          sans-serif;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: var(--text-dark);
+        padding: 40px 20px;
+      }
+
+      .container {
+        max-width: 1100px;
+        margin: 0 auto;
+      }
+
+      .hero-section {
+        text-align: center;
+        margin-bottom: 50px;
+        animation: fadeInDown 0.6s ease;
+      }
+
+      @keyframes fadeInDown {
+        from {
+          opacity: 0;
+          transform: translateY(-30px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .hero-title {
+        font-size: 48px;
+        font-weight: 800;
+        color: white;
+        margin: 0 0 12px 0;
+        text-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+      }
+
+      .hero-subtitle {
+        font-size: 18px;
+        color: rgba(255, 255, 255, 0.9);
+        margin: 0;
+      }
+
+      .search-card {
+        background: var(--bg-card);
+        border-radius: 24px;
+        padding: 40px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+        margin-bottom: 30px;
+        animation: fadeInUp 0.6s ease 0.2s both;
+      }
+
+      @keyframes fadeInUp {
+        from {
+          opacity: 0;
+          transform: translateY(30px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .search-wrapper {
+        position: relative;
+        margin-bottom: 20px;
+      }
+
+      .search-input {
+        width: 100%;
+        padding: 18px 60px 18px 24px;
+        border: 2px solid var(--border);
+        border-radius: 16px;
+        font-size: 16px;
+        color: var(--text-dark);
+        outline: none;
+        transition: all 0.3s ease;
+        background: var(--bg-main);
+      }
+
+      .search-input:focus {
+        border-color: var(--primary);
+        box-shadow: 0 0 0 4px rgba(124, 58, 237, 0.1);
+        background: white;
+      }
+
+      .search-icon {
+        position: absolute;
+        right: 20px;
+        top: 50%;
+        transform: translateY(-50%);
+        font-size: 24px;
+        color: var(--text-muted);
+        pointer-events: none;
+      }
+
+      .search-button {
+        width: 100%;
+        padding: 18px;
+        border: none;
+        border-radius: 16px;
+        background: linear-gradient(
+          135deg,
+          var(--primary) 0%,
+          var(--secondary) 100%
+        );
+        color: white;
+        font-size: 16px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        box-shadow: 0 10px 30px rgba(124, 58, 237, 0.3);
+      }
+
+      .search-button:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 15px 40px rgba(124, 58, 237, 0.4);
+      }
+
+      .search-button:active {
+        transform: translateY(0);
+      }
+
+      .stats-bar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 16px 24px;
+        background: linear-gradient(135deg, #f3f4f6 0%, #e5e7eb 100%);
+        border-radius: 12px;
+        margin-bottom: 20px;
+        font-size: 14px;
+        color: var(--text-muted);
+        font-weight: 600;
+      }
+
+      .results-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+        gap: 24px;
+        animation: fadeIn 0.6s ease;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+        }
+        to {
+          opacity: 1;
+        }
+      }
+
+      .job-card {
+        background: white;
+        border-radius: 20px;
+        padding: 28px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        transition: all 0.3s ease;
+        cursor: pointer;
+        border: 2px solid transparent;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .job-card::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: linear-gradient(
+          90deg,
+          var(--primary) 0%,
+          var(--secondary) 100%
+        );
+        transform: scaleX(0);
+        transition: transform 0.3s ease;
+      }
+
+      .job-card:hover::before {
+        transform: scaleX(1);
+      }
+
+      .job-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 12px 40px rgba(0, 0, 0, 0.15);
+        border-color: var(--primary-light);
+      }
+
+      .job-icon {
+        width: 56px;
+        height: 56px;
+        border-radius: 16px;
+        background: linear-gradient(
+          135deg,
+          var(--primary) 0%,
+          var(--secondary) 100%
+        );
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 28px;
+        color: white;
+        margin-bottom: 20px;
+        box-shadow: 0 8px 20px rgba(124, 58, 237, 0.25);
+      }
+
+      .job-title {
+        font-size: 20px;
+        font-weight: 700;
+        color: var(--text-dark);
+        margin: 0 0 12px 0;
+        line-height: 1.3;
+      }
+
+      .job-salary {
+        font-size: 24px;
+        font-weight: 800;
+        background: linear-gradient(
+          135deg,
+          var(--primary) 0%,
+          var(--secondary) 100%
+        );
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin-bottom: 16px;
+      }
+
+      .job-stats {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-bottom: 16px;
+      }
+
+      .stat-badge {
+        padding: 6px 14px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+        background: var(--bg-main);
+        color: var(--text-muted);
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .stat-badge.primary {
+        background: rgba(124, 58, 237, 0.1);
+        color: var(--primary);
+      }
+
+      .badge-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: currentColor;
+      }
+
+      .job-sources {
+        font-size: 13px;
+        color: var(--text-muted);
+        padding-top: 16px;
+        border-top: 1px solid var(--border);
+      }
+
+      .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+        background: white;
+        border-radius: 24px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+      }
+
+      .empty-icon {
+        font-size: 64px;
+        margin-bottom: 20px;
+      }
+
+      .empty-title {
+        font-size: 24px;
+        font-weight: 700;
+        color: var(--text-dark);
+        margin: 0 0 12px 0;
+      }
+
+      .empty-text {
+        font-size: 16px;
+        color: var(--text-muted);
+        margin: 0;
+      }
+
+      .status-message {
+        text-align: center;
+        padding: 16px;
+        border-radius: 12px;
+        background: var(--bg-main);
+        color: var(--text-muted);
+        font-size: 14px;
+        margin-top: 20px;
+      }
+
+      .status-message.error {
+        background: #fee2e2;
+        color: #991b1b;
+      }
+
+      .status-message.success {
+        background: #d1fae5;
+        color: #065f46;
+      }
+
+      @media (max-width: 768px) {
+        body {
+          padding: 20px 16px;
+        }
+
+        .hero-title {
+          font-size: 32px;
+        }
+
+        .hero-subtitle {
+          font-size: 16px;
+        }
+
+        .search-card {
+          padding: 24px;
+        }
+
+        .results-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .stats-bar {
+          flex-direction: column;
+          gap: 8px;
+          text-align: center;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="hero-section">
+        <h1 class="hero-title">🎯 Витрина вакансий</h1>
+        <p class="hero-subtitle">
+          Ищите по названию профессии или ключевым словам из описания
+        </p>
+      </div>
+
+      <div class="search-card">
+        <div class="search-wrapper">
+          <input
+            id="searchInput"
+            class="search-input"
+            type="text"
+            placeholder="Например: разработчик, курьер Яндекс Еда, продавец..."
+            autocomplete="off"
+          />
+          <span class="search-icon">🔍</span>
+        </div>
+        <button id="searchButton" class="search-button">Найти вакансии</button>
+      </div>
+
+      <div id="statsBar" class="stats-bar" style="display: none">
+        <span id="queryInfo">Введите запрос для поиска</span>
+        <span id="totalInfo">Всего: <strong>0</strong></span>
+      </div>
+
+      <div id="resultsContainer">
+        <div id="emptyState" class="empty-state">
+          <div class="empty-icon">💼</div>
+          <h2 class="empty-title">Начните поиск</h2>
+          <p class="empty-text">
+            Введите название профессии или ключевые слова для поиска вакансий
+          </p>
+        </div>
+        <div id="resultsGrid" class="results-grid" style="display: none"></div>
+      </div>
+
+      <div
+        id="statusMessage"
+        class="status-message"
+        style="display: none"
+      ></div>
+    </div>
+
+    <script>
+      const searchInput = document.getElementById("searchInput");
+      const searchButton = document.getElementById("searchButton");
+      const statsBar = document.getElementById("statsBar");
+      const queryInfo = document.getElementById("queryInfo");
+      const totalInfo = document.getElementById("totalInfo");
+      const emptyState = document.getElementById("emptyState");
+      const resultsGrid = document.getElementById("resultsGrid");
+      const statusMessage = document.getElementById("statusMessage");
+
+      function formatSalary(value) {
+        if (value == null) return "не указана";
+        return (
+          "от " + value.toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " ₽"
+        );
+      }
+
+      function formatSources(sites) {
+        if (!Array.isArray(sites) || sites.length === 0) {
+          return "источники не указаны";
+        }
+        if (sites.length === 1) return sites[0];
+        if (sites.length === 2) return sites.join(", ");
+        return `${sites[0]}, ${sites[1]} и ещё ${sites.length - 2}`;
+      }
+
+      function showStatus(message, type = "") {
+        statusMessage.textContent = message;
+        statusMessage.className = "status-message " + type;
+        statusMessage.style.display = "block";
+      }
+
+      function hideStatus() {
+        statusMessage.style.display = "none";
+      }
+
+      function createJobCard(item) {
+        const card = document.createElement("div");
+        card.className = "job-card";
+        card.onclick = () => {
+          window.location.href = `/product-page/${item.job_id}`;
+        };
+
+        const icon = document.createElement("div");
+        icon.className = "job-icon";
+        icon.textContent = item.title?.trim()[0]?.toUpperCase() || "💼";
+
+        const title = document.createElement("h3");
+        title.className = "job-title";
+        title.textContent = item.title || "Без названия";
+
+        const salary = document.createElement("div");
+        salary.className = "job-salary";
+        salary.textContent = formatSalary(item.min_salary);
+
+        const stats = document.createElement("div");
+        stats.className = "job-stats";
+
+        const offersBadge = document.createElement("span");
+        offersBadge.className = "stat-badge primary";
+        offersBadge.innerHTML = `<span class="badge-dot"></span>${item.offers_count} предложений`;
+
+        const sitesBadge = document.createElement("span");
+        sitesBadge.className = "stat-badge";
+        sitesBadge.innerHTML = `<span class="badge-dot"></span>${formatSources(item.sites)}`;
+
+        stats.appendChild(offersBadge);
+        stats.appendChild(sitesBadge);
+
+        const sources = document.createElement("div");
+        sources.className = "job-sources";
+        sources.textContent = "📍 Нажмите, чтобы посмотреть все предложения";
+
+        card.appendChild(icon);
+        card.appendChild(title);
+        card.appendChild(salary);
+        card.appendChild(stats);
+        card.appendChild(sources);
+
+        return card;
+      }
+
+      async function performSearch() {
+        const query = searchInput.value.trim();
+
+        if (!query) {
+          emptyState.style.display = "block";
+          resultsGrid.style.display = "none";
+          statsBar.style.display = "none";
+          hideStatus();
+          return;
+        }
+
+        showStatus("⏳ Выполняем поиск...", "");
+
+        try {
+          const params = new URLSearchParams({ q: query });
+          const response = await fetch(`/search?${params.toString()}`, {
+            headers: { Accept: "application/json" },
+          });
+
+          if (!response.ok) {
+            throw new Error(`Ошибка поиска: ${response.status}`);
+          }
+
+          const data = await response.json();
+          const items = Array.isArray(data.items) ? data.items : [];
+
+          resultsGrid.innerHTML = "";
+
+          if (items.length === 0) {
+            emptyState.style.display = "block";
+            resultsGrid.style.display = "none";
+            emptyState.innerHTML = `
+                        <div class="empty-icon">🔍</div>
+                        <h2 class="empty-title">Ничего не найдено</h2>
+                        <p class="empty-text">По запросу "${query}" не найдено вакансий. Попробуйте изменить формулировку.</p>
+                    `;
+            showStatus("Ничего не найдено. Попробуйте другой запрос.", "");
+          } else {
+            emptyState.style.display = "none";
+            resultsGrid.style.display = "grid";
+
+            items.forEach((item) => {
+              resultsGrid.appendChild(createJobCard(item));
+            });
+
+            showStatus(
+              `✅ Найдено ${items.length} профессий по вашему запросу`,
+              "success",
+            );
+          }
+
+          statsBar.style.display = "flex";
+          queryInfo.textContent = `Запрос: "${query}"`;
+          totalInfo.innerHTML = `Всего: <strong>${items.length}</strong>`;
+        } catch (error) {
+          console.error(error);
+          showStatus(
+            "❌ Не удалось выполнить поиск. Попробуйте позже.",
+            "error",
+          );
+        }
+      }
+
+      searchButton.addEventListener("click", performSearch);
+
+      searchInput.addEventListener("keydown", (event) => {
+        if (event.key === "Enter") {
+          event.preventDefault();
+          performSearch();
+        }
+      });
+    </script>
+  </body>
+</html>

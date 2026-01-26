@@ -1,0 +1,637 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Детали профессии</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style>
+      :root {
+        --primary: #7c3aed;
+        --primary-light: #a78bfa;
+        --primary-dark: #5b21b6;
+        --secondary: #ec4899;
+        --bg-main: #fafafa;
+        --bg-card: #ffffff;
+        --text-dark: #1f2937;
+        --text-muted: #6b7280;
+        --border: #e5e7eb;
+        --success: #10b981;
+        --danger: #ef4444;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        font-family:
+          "Inter",
+          system-ui,
+          -apple-system,
+          sans-serif;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: var(--text-dark);
+        padding: 40px 20px;
+      }
+
+      .container {
+        max-width: 1000px;
+        margin: 0 auto;
+      }
+
+      .back-button {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 12px 24px;
+        background: white;
+        color: var(--primary);
+        text-decoration: none;
+        border-radius: 12px;
+        font-weight: 600;
+        font-size: 14px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        transition: all 0.3s ease;
+        margin-bottom: 30px;
+      }
+
+      .back-button:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+      }
+
+      .back-arrow {
+        font-size: 18px;
+        transition: transform 0.3s ease;
+      }
+
+      .back-button:hover .back-arrow {
+        transform: translateX(-4px);
+      }
+
+      .header-card {
+        background: white;
+        border-radius: 24px;
+        padding: 40px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+        margin-bottom: 30px;
+        animation: fadeInUp 0.6s ease;
+      }
+
+      @keyframes fadeInUp {
+        from {
+          opacity: 0;
+          transform: translateY(30px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .header-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 24px;
+        margin-bottom: 24px;
+      }
+
+      .title-section {
+        flex: 1;
+      }
+
+      .job-title {
+        font-size: 36px;
+        font-weight: 800;
+        color: var(--text-dark);
+        margin: 0 0 12px 0;
+        line-height: 1.2;
+      }
+
+      .job-subtitle {
+        font-size: 16px;
+        color: var(--text-muted);
+        margin: 0;
+      }
+
+      .salary-box {
+        text-align: right;
+        padding: 20px;
+        background: linear-gradient(
+          135deg,
+          rgba(124, 58, 237, 0.1) 0%,
+          rgba(236, 72, 153, 0.1) 100%
+        );
+        border-radius: 16px;
+        min-width: 220px;
+      }
+
+      .salary-label {
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        color: var(--text-muted);
+        font-weight: 600;
+        margin-bottom: 8px;
+      }
+
+      .salary-amount {
+        font-size: 28px;
+        font-weight: 800;
+        background: linear-gradient(
+          135deg,
+          var(--primary) 0%,
+          var(--secondary) 100%
+        );
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+      }
+
+      .meta-badges {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+
+      .meta-badge {
+        padding: 10px 18px;
+        background: var(--bg-main);
+        border-radius: 12px;
+        font-size: 14px;
+        color: var(--text-muted);
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .badge-icon {
+        font-size: 18px;
+      }
+
+      .section-title {
+        font-size: 22px;
+        font-weight: 700;
+        color: var(--text-dark);
+        margin: 0 0 20px 0;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .section-title-icon {
+        font-size: 24px;
+      }
+
+      .offers-container {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+      }
+
+      .offer-card {
+        background: white;
+        border-radius: 20px;
+        padding: 28px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        border: 2px solid transparent;
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .offer-card::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: linear-gradient(
+          90deg,
+          var(--primary) 0%,
+          var(--secondary) 100%
+        );
+        opacity: 0;
+        transition: opacity 0.3s ease;
+      }
+
+      .offer-card:hover {
+        border-color: var(--primary-light);
+        box-shadow: 0 12px 40px rgba(0, 0, 0, 0.15);
+      }
+
+      .offer-card:hover::before {
+        opacity: 1;
+      }
+
+      .offer-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 16px;
+        margin-bottom: 16px;
+      }
+
+      .offer-company {
+        flex: 1;
+      }
+
+      .company-name {
+        font-size: 20px;
+        font-weight: 700;
+        color: var(--text-dark);
+        margin: 0 0 8px 0;
+      }
+
+      .company-meta {
+        font-size: 14px;
+        color: var(--text-muted);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .meta-divider {
+        width: 4px;
+        height: 4px;
+        border-radius: 50%;
+        background: var(--text-muted);
+      }
+
+      .offer-salary {
+        font-size: 24px;
+        font-weight: 800;
+        background: linear-gradient(
+          135deg,
+          var(--primary) 0%,
+          var(--secondary) 100%
+        );
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        text-align: right;
+        white-space: nowrap;
+      }
+
+      .offer-tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 20px;
+      }
+
+      .offer-tag {
+        padding: 6px 14px;
+        background: var(--bg-main);
+        color: var(--text-muted);
+        border-radius: 20px;
+        font-size: 13px;
+        font-weight: 600;
+      }
+
+      .offer-footer {
+        display: flex;
+        justify-content: flex-end;
+      }
+
+      .visit-btn {
+        padding: 12px 28px;
+        border: none;
+        border-radius: 12px;
+        background: linear-gradient(
+          135deg,
+          var(--primary) 0%,
+          var(--secondary) 100%
+        );
+        color: white;
+        font-size: 14px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        box-shadow: 0 8px 20px rgba(124, 58, 237, 0.3);
+      }
+
+      .visit-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 12px 30px rgba(124, 58, 237, 0.4);
+      }
+
+      .visit-btn:active {
+        transform: translateY(0);
+      }
+
+      .status-message {
+        text-align: center;
+        padding: 20px;
+        background: white;
+        border-radius: 16px;
+        color: var(--text-muted);
+        font-size: 16px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+      }
+
+      .status-message.error {
+        background: #fee2e2;
+        color: #991b1b;
+      }
+
+      .loading {
+        text-align: center;
+        padding: 40px;
+        font-size: 18px;
+        color: white;
+      }
+
+      @media (max-width: 768px) {
+        body {
+          padding: 20px 16px;
+        }
+
+        .header-card {
+          padding: 24px;
+        }
+
+        .header-top {
+          flex-direction: column;
+        }
+
+        .salary-box {
+          width: 100%;
+          text-align: left;
+        }
+
+        .job-title {
+          font-size: 28px;
+        }
+
+        .offer-card {
+          padding: 20px;
+        }
+
+        .offer-header {
+          flex-direction: column;
+        }
+
+        .offer-salary {
+          text-align: left;
+        }
+
+        .offer-footer {
+          justify-content: stretch;
+        }
+
+        .visit-btn {
+          width: 100%;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <a href="/" class="back-button">
+        <span class="back-arrow">←</span>
+        <span>Вернуться к поиску</span>
+      </a>
+
+      <div id="headerCard" class="header-card">
+        <div class="header-top">
+          <div class="title-section">
+            <h1 id="jobTitle" class="job-title">Загрузка...</h1>
+            <p id="jobSubtitle" class="job-subtitle">
+              Получаем данные о профессии
+            </p>
+          </div>
+          <div class="salary-box">
+            <div class="salary-label">Диапазон зарплат</div>
+            <div id="salaryAmount" class="salary-amount">—</div>
+          </div>
+        </div>
+
+        <div class="meta-badges">
+          <div class="meta-badge">
+            <span class="badge-icon">📊</span>
+            <span id="offersMeta">Предложений: 0</span>
+          </div>
+          <div class="meta-badge">
+            <span class="badge-icon">🌐</span>
+            <span id="sitesMeta">Источники: —</span>
+          </div>
+        </div>
+      </div>
+
+      <div id="offersSection" style="display: none">
+        <h2 class="section-title">
+          <span class="section-title-icon">💼</span>
+          Все предложения
+        </h2>
+        <div id="offersContainer" class="offers-container"></div>
+      </div>
+
+      <div
+        id="statusMessage"
+        class="status-message"
+        style="display: none"
+      ></div>
+    </div>
+
+    <script>
+      function getJobIdFromPath() {
+        const parts = window.location.pathname.split("/").filter(Boolean);
+        const last = parts[parts.length - 1];
+        const id = Number.parseInt(last, 10);
+        return Number.isNaN(id) ? null : id;
+      }
+
+      function formatSalaryRange(min, max) {
+        if (min == null && max == null) return "не указана";
+        const fmt = (v) =>
+          v.toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " ₽";
+        if (min != null && max != null) {
+          if (min === max) return fmt(min);
+          return `от ${fmt(min)} до ${fmt(max)}`;
+        }
+        if (min != null) return `от ${fmt(min)}`;
+        return `до ${fmt(max)}`;
+      }
+
+      function formatOfferSalary(offer) {
+        if (
+          offer.parsed_salary_from == null &&
+          offer.parsed_salary_to == null
+        ) {
+          return offer.salary || "не указана";
+        }
+        return formatSalaryRange(
+          offer.parsed_salary_from,
+          offer.parsed_salary_to,
+        );
+      }
+
+      function createOfferCard(offer) {
+        const card = document.createElement("div");
+        card.className = "offer-card";
+
+        const header = document.createElement("div");
+        header.className = "offer-header";
+
+        const companyDiv = document.createElement("div");
+        companyDiv.className = "offer-company";
+
+        const companyName = document.createElement("h3");
+        companyName.className = "company-name";
+        companyName.textContent =
+          offer.company_name || offer.website_name || "Компания";
+
+        const companyMeta = document.createElement("div");
+        companyMeta.className = "company-meta";
+
+        const websiteName = document.createElement("span");
+        websiteName.textContent = offer.website_name || "Сайт";
+
+        const divider = document.createElement("span");
+        divider.className = "meta-divider";
+
+        const websiteUrl = document.createElement("span");
+        websiteUrl.textContent = offer.website_url || "";
+
+        companyMeta.appendChild(websiteName);
+        if (offer.website_url) {
+          companyMeta.appendChild(divider);
+          companyMeta.appendChild(websiteUrl);
+        }
+
+        companyDiv.appendChild(companyName);
+        companyDiv.appendChild(companyMeta);
+
+        const salaryDiv = document.createElement("div");
+        salaryDiv.className = "offer-salary";
+        salaryDiv.textContent = formatOfferSalary(offer);
+
+        header.appendChild(companyDiv);
+        header.appendChild(salaryDiv);
+
+        const tags = document.createElement("div");
+        tags.className = "offer-tags";
+
+        const fields = [
+          offer.experience,
+          offer.schedule,
+          offer.work_format,
+          offer.employment_type,
+        ];
+
+        fields.forEach((value) => {
+          if (value) {
+            const tag = document.createElement("span");
+            tag.className = "offer-tag";
+            tag.textContent = value;
+            tags.appendChild(tag);
+          }
+        });
+
+        const footer = document.createElement("div");
+        footer.className = "offer-footer";
+
+        const button = document.createElement("button");
+        button.className = "visit-btn";
+        button.textContent = "Перейти на сайт →";
+        button.onclick = (e) => {
+          e.stopPropagation();
+          if (offer.website_url) {
+            window.open(offer.website_url, "_blank", "noopener");
+          }
+        };
+
+        footer.appendChild(button);
+
+        card.appendChild(header);
+        if (tags.childElementCount > 0) {
+          card.appendChild(tags);
+        }
+        card.appendChild(footer);
+
+        return card;
+      }
+
+      async function loadProduct() {
+        const jobId = getJobIdFromPath();
+        const statusMessage = document.getElementById("statusMessage");
+        const jobTitle = document.getElementById("jobTitle");
+        const jobSubtitle = document.getElementById("jobSubtitle");
+        const salaryAmount = document.getElementById("salaryAmount");
+        const offersMeta = document.getElementById("offersMeta");
+        const sitesMeta = document.getElementById("sitesMeta");
+        const offersSection = document.getElementById("offersSection");
+        const offersContainer = document.getElementById("offersContainer");
+
+        if (jobId == null) {
+          statusMessage.textContent =
+            "Некорректный идентификатор профессии в URL";
+          statusMessage.className = "status-message error";
+          statusMessage.style.display = "block";
+          return;
+        }
+
+        try {
+          const response = await fetch(`/product/${jobId}`, {
+            headers: { Accept: "application/json" },
+          });
+
+          if (!response.ok) {
+            throw new Error(`Ошибка загрузки: ${response.status}`);
+          }
+
+          const data = await response.json();
+
+          jobTitle.textContent = data.title || "Профессия";
+          jobSubtitle.textContent =
+            data.offers_count && data.offers_count > 0
+              ? `Всего предложений: ${data.offers_count}`
+              : "Пока нет активных предложений по этой профессии";
+
+          salaryAmount.textContent = formatSalaryRange(
+            data.min_salary,
+            data.max_salary,
+          );
+
+          offersMeta.textContent = `Предложений: ${data.offers_count || 0}`;
+
+          if (Array.isArray(data.sites) && data.sites.length > 0) {
+            sitesMeta.textContent = `Источники: ${data.sites.join(", ")}`;
+          } else {
+            sitesMeta.textContent = "Источники: —";
+          }
+
+          offersContainer.innerHTML = "";
+
+          if (Array.isArray(data.offers) && data.offers.length > 0) {
+            offersSection.style.display = "block";
+            data.offers.forEach((offer) => {
+              offersContainer.appendChild(createOfferCard(offer));
+            });
+          } else {
+            statusMessage.textContent =
+              "По этой профессии пока нет активных предложений";
+            statusMessage.className = "status-message";
+            statusMessage.style.display = "block";
+          }
+        } catch (error) {
+          console.error(error);
+          statusMessage.textContent =
+            "Не удалось загрузить данные. Попробуйте вернуться к поиску и выбрать другую профессию.";
+          statusMessage.className = "status-message error";
+          statusMessage.style.display = "block";
+        }
+      }
+
+      document.addEventListener("DOMContentLoaded", loadProduct);
+    </script>
+  </body>
+</html>
