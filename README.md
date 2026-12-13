@@ -1,40 +1,40 @@
-# Система парсинга и поиска вакансий
+# Job Vacancy Aggregator & Parser
 
-Веб-приложение для сбора вакансий с популярных сайтов поиска работы (HeadHunter, SuperJob, Zarplata) с возможностью поиска и просмотра детальной информации о вакансиях.
+A web application for collecting job listings from popular job boards (**HeadHunter**, **SuperJob**, and **Zarplata.ru**) with search, deduplication, and detailed vacancy views.
 
-## 📋 Содержание
+## 📋 Table of Contents
 
-- [Описание проекта](#описание-проекта)
-- [Архитектура](#архитектура)
-- [Технологический стек](#технологический-стек)
-- [Структура проекта](#структура-проекта)
-- [Установка и запуск](#установка-и-запуск)
-- [Использование](#использование)
-- [API документация](#api-документация)
-- [Парсеры](#парсеры)
-- [База данных](#база-данных)
-- [Разработка](#разработка)
+- [Project Overview](#project-overview)
+- [Architecture](#architecture)
+- [Tech Stack](#tech-stack)
+- [Project Structure](#project-structure)
+- [Installation & Setup](#installation--setup)
+- [Usage](#usage)
+- [API Documentation](#api-documentation)
+- [Parsers](#parsers)
+- [Database](#database)
+- [Configuration](#configuration)
 
-## 🎯 Описание проекта
+## 🎯 Project Overview
 
-Проект состоит из двух основных компонентов:
+The project consists of two main components:
 
-1. **Парсеры** — автоматизированный сбор вакансий с сайтов HeadHunter, SuperJob и Zarplata с использованием Playwright
-2. **Веб-приложение** — FastAPI backend с простым фронтендом для поиска и просмотра вакансий
+1. **Parsers** — automated job scraping from HeadHunter, SuperJob, and Zarplata.ru using Playwright.
+2. **Web Application** — FastAPI backend with a clean frontend for searching and browsing aggregated job listings.
 
-### Основные возможности
+### Key Features
 
-- ✅ Автоматический парсинг вакансий с трех популярных сайтов
-- ✅ Дедупликация вакансий по названию профессии с использованием fuzzy matching
-- ✅ Поиск вакансий по названию и описанию
-- ✅ Детальная информация о каждой вакансии
-- ✅ Агрегация предложений от разных сайтов для одной профессии
-- ✅ Парсинг и нормализация зарплат
-- ✅ Извлечение дополнительных атрибутов (компания, опыт, график, формат работы)
+- ✅ Automated scraping across three major job boards
+- ✅ Job title deduplication using fuzzy matching (`RapidFuzz`)
+- ✅ Full-text search across job titles and descriptions
+- ✅ Detailed breakdown of each job listing
+- ✅ Aggregation of offers from multiple platforms under a unified profession entry
+- ✅ Salary parsing and normalization
+- ✅ Extraction of structured attributes (company, experience, schedule, work format, skills)
 
-## 🏗️ Архитектура
+## 🏗️ Architecture
 
-Проект следует принципам чистой архитектуры с разделением на слои:
+The project follows layered clean architecture principles:
 
 ```
 ┌─────────────────┐
@@ -42,128 +42,127 @@
 └────────┬────────┘
          │
 ┌────────▼────────┐
-│    Services     │  ← Бизнес-логика
+│    Services     │  ← Business logic
 └────────┬────────┘
          │
 ┌────────▼────────┐
-│  Repositories   │  ← Доступ к данным
+│  Repositories   │  ← Data access layer
 └────────┬────────┘
          │
 ┌────────▼────────┐
-│   Models (ORM)  │  ← Tortoise ORM модели
+│   Models (ORM)  │  ← Tortoise ORM models
 └────────┬────────┘
          │
 ┌────────▼────────┐
-│   SQLite DB     │  ← База данных
+│   SQLite DB     │  ← Database (or PostgreSQL)
 └─────────────────┘
 ```
 
-### Компоненты
+### Components
 
-- **Models** — ORM модели (Job, Vacancy, Attributes)
-- **Repositories** — слой доступа к данным с базовым CRUD
-- **Services** — бизнес-логика и валидация
-- **Parsers** — модули парсинга с использованием Playwright
-- **API** — FastAPI endpoints для веб-интерфейса
-- **Design** — статические HTML/CSS/JS файлы
+- **Models** — ORM models (`Job`, `Vacancy`, `Attributes`)
+- **Repositories** — data access layer with base CRUD operations
+- **Services** — business logic and validation
+- **Parsers** — Playwright-based web scrapers
+- **API** — FastAPI endpoints serving JSON and HTML views
+- **Design** — static HTML/CSS/JS frontend
 
-## 🛠️ Технологический стек
+## 🛠️ Tech Stack
 
 ### Backend
 
-- **Python 3.12+** — основной язык программирования
-- **FastAPI** — современный веб-фреймворк для API
-- **Tortoise ORM** — асинхронная ORM для работы с БД
-- **SQLite** — база данных (с поддержкой PostgreSQL)
-- **Pydantic** — валидация данных и настройки
-- **Structlog** — структурированное логирование
-- **Playwright** — автоматизация браузера для парсинга
-- **RapidFuzz** — fuzzy matching для дедупликации
+- **Python 3.12+**
+- **FastAPI** — modern async web framework
+- **Tortoise ORM** — asynchronous ORM
+- **SQLite** (with optional **PostgreSQL** support)
+- **Pydantic / Pydantic Settings** — data validation and configuration
+- **Structlog** — structured logging
+- **Playwright** — browser automation for scraping
+- **RapidFuzz** — fuzzy string matching for deduplication
 
 ### Frontend
 
-- **HTML5/CSS3** — чистый HTML и CSS
-- **Vanilla JavaScript** — без фреймворков
+- **HTML5 / CSS3**
+- **Vanilla JavaScript**
 
-### Инфраструктура
+### Infrastructure
 
-- **Aerich** — миграции базы данных
+- **Aerich** — database migrations
 
-## 📁 Структура проекта
+## 📁 Project Structure
 
 ```
-lab1/
+job-vacancy-aggregator/
 ├── src/
-│   ├── core/              # Ядро приложения
-│   │   ├── config.py      # Настройки (Pydantic Settings)
-│   │   ├── database.py    # Конфигурация Tortoise ORM
-│   │   └── logger_setup.py # Настройка логирования
+│   ├── core/                     # Core configuration
+│   │   ├── config.py             # Pydantic Settings
+│   │   ├── database.py           # Tortoise ORM setup
+│   │   └── logger_setup.py       # Structlog configuration
 │   │
-│   ├── models/             # ORM модели
-│   │   ├── jobs.py         # Модель профессии
-│   │   ├── vacancies.py   # Модель вакансии
-│   │   └── attributes.py  # Дополнительные атрибуты
+│   ├── models/                   # ORM models
+│   │   ├── jobs.py               # Job (normalized profession)
+│   │   ├── vacancies.py          # Vacancy (source listing)
+│   │   └── attributes.py         # Extended vacancy attributes
 │   │
-│   ├── reps/       # Слой доступа к данным
-│   │   ├── base.py        # Базовый репозиторий
+│   ├── reps/                     # Data access repositories
+│   │   ├── base.py
 │   │   ├── jobs.py
 │   │   ├── vacancies.py
 │   │   └── attributes.py
 │   │
-│   ├── services/           # Бизнес-логика
+│   ├── services/                 # Business logic
 │   │   ├── jobs.py
 │   │   ├── vacancies.py
 │   │   └── attributes.py
 │   │
-│   ├── schemas/            # Pydantic схемы
+│   ├── schemas/                  # Pydantic schemas
 │   │   ├── jobs.py
 │   │   ├── vacancies.py
 │   │   └── attributes.py
 │   │
-│   ├── parsers/            # Парсеры сайтов
-│   │   ├── parserhh.py    # HeadHunter парсер
-│   │   ├── parsersuperjob.py
-│   │   └── parserzarplataru.py
+│   ├── parsers/                  # Site scrapers
+│   │   ├── parserhh.py           # HeadHunter parser
+│   │   ├── parsersuperjob.py     # SuperJob parser
+│   │   └── parserzarplataru.py   # Zarplata.ru parser
 │   │
-│   ├── scripts/            # Утилиты
+│   ├── scripts/                  # Utilities
 │   │   └── deduplicate_jobs_by_title.py
 │   │
-│   ├── design/                  # Фронтенд
-│   │   ├── index.html      # Главная страница поиска
-│   │   └── product.html    # Страница деталей вакансии
+│   ├── design/                   # Frontend templates
+│   │   ├── index.html            # Search page
+│   │   └── product.html          # Job detail page
 │   │
-│   └── main.py             # Точка входа FastAPI
+│   └── main.py                   # FastAPI entry point
 │
-├── migrations/             # Миграции базы данных
-├── browse_fingerprints/    # Профили браузеров для парсинга
-├── parser_lab.sqlite       # База данных SQLite
-└── README.md              # Документация
+├── migrations/                   # Aerich DB migrations
+├── parser_lab.sqlite             # Pre-populated SQLite database
+└── README.md
 ```
 
-## 🚀 Установка и запуск
+## 🚀 Installation & Setup
 
-### Требования
+### Prerequisites
 
 - Python 3.12+
 
-### Локальная установка
+### Local Setup
 
-1. **Клонируйте репозиторий**
-
-```bash
-git clone <https://github.com/lilachtune/Developing-an-integrated-database-based-on-web-resource-parsing-for-job-searching>
-cd lab1
-```
-
-2. **Установите зависимости**
+1. **Clone the repository**
 
 ```bash
-python install requirements.txt
+git clone https://github.com/lilachtune/job-vacancy-aggregator.git
+cd job-vacancy-aggregator
 ```
 
-3. **Настройте переменные окружения** (опционально)
+2. **Install dependencies**
 
-Создайте файл `.env`:
+```bash
+pip install -r requirements.txt
+```
+
+3. **Configure environment variables** (optional)
+
+Create a `.env` file (see `.env.example`):
 
 ```env
 DEBUG=True
@@ -171,266 +170,76 @@ ENVIRONMENT=dev
 APP_VERSION=0.1.0
 ```
 
-4. **Запустите приложение**
+4. **Run the application**
 
 ```bash
 python -m uvicorn src.main:app --reload
 ```
 
-Приложение будет доступно по адресу: `http://localhost:8000`
+The app will be available at `http://localhost:8000`.
 
-## 📖 Использование
+## 📖 Usage
 
-### Веб-интерфейс
+1. Open `http://localhost:8000` in your browser.
+2. Enter a search query (e.g., `"разработчик"`, `"менеджер"`).
+3. Browse matching professions with minimum salary and offer counts.
+4. Click **"Подробнее"** to view all aggregated listings for a profession.
 
-1. Откройте браузер и перейдите на `http://localhost:8000`
-2. Введите поисковый запрос (например, "разработчик", "менеджер")
-3. Просмотрите список найденных профессий с минимальной зарплатой и количеством предложений
-4. Нажмите "Подробнее" для просмотра всех вакансий по выбранной профессии
-
-## 🔌 API документация
+## 🔌 API Documentation
 
 ### Endpoints
 
-#### `GET /`
+- `GET /` — Main search page.
+- `GET /search?q={query}` — Search professions by job title and description (`q` min length 1).
+- `GET /product/{job_id}` — Detailed JSON response with profession summary (`min_salary`, `max_salary`, `offers_count`, `sites`) and all linked vacancy offers.
+- `GET /product-page/{job_id}` — HTML detail page for a profession.
 
-Главная страница с поиском вакансий.
+### Interactive Docs
 
-#### `GET /search?q={query}`
-
-Поиск профессий по названию и описанию вакансий.
-
-**Параметры:**
-
-- `q` (обязательный) — поисковый запрос (минимум 1 символ)
-
-**Пример запроса:**
-
-```bash
-curl "http://localhost:8000/search?q=разработчик"
-```
-
-**Пример ответа:**
-
-```json
-{
-  "total": 5,
-  "items": [
-    {
-      "job_id": 1,
-      "title": "Python разработчик",
-      "min_salary": 80000,
-      "offers_count": 12,
-      "sites": ["hh.ru", "superjob.ru"]
-    }
-  ]
-}
-```
-
-#### `GET /product/{job_id}`
-
-Получение детальной информации о профессии и всех связанных вакансиях.
-
-**Параметры:**
-
-- `job_id` (path) — ID профессии
-
-**Пример запроса:**
-
-```bash
-curl "http://localhost:8000/product/1"
-```
-
-**Пример ответа:**
-
-```json
-{
-  "job_id": 1,
-  "title": "Python разработчик",
-  "offers_count": 12,
-  "min_salary": 80000,
-  "max_salary": 200000,
-  "sites": ["hh.ru", "superjob.ru"],
-  "offers": [
-    {
-      "id": 1,
-      "website_name": "hh.ru",
-      "website_url": "https://hh.ru/vacancy/123",
-      "salary": "от 100 000 до 150 000 руб.",
-      "parsed_salary_from": 100000,
-      "parsed_salary_to": 150000,
-      "company_name": "ООО Компания",
-      "experience": "от 3 лет",
-      "schedule": "Полный день",
-      "work_format": "Удаленно",
-      "employment_type": "Полная занятость"
-    }
-  ]
-}
-```
-
-#### `GET /product-page/{job_id}`
-
-HTML-страница с деталями профессии.
-
-### Интерактивная документация
-
-FastAPI автоматически генерирует интерактивную документацию:
-
+FastAPI automatically serves OpenAPI docs:
 - Swagger UI: `http://localhost:8000/docs`
 - ReDoc: `http://localhost:8000/redoc`
 
-## 🤖 Парсеры
+## 🤖 Parsers
 
-### HeadHunter Parser (`hh_parser.py`)
+- **HeadHunter (`src/parsers/parserhh.py`)** — dismisses popups, paginates search results, scrapes listing cards and detailed vacancy pages (title, salary, company, experience, schedule, work format, employment type, description).
+- **SuperJob (`src/parsers/parsersuperjob.py`)** — scrapes job listings from SuperJob.ru.
+- **Zarplata (`src/parsers/parserzarplataru.py`)** — scrapes job listings from Zarplata.ru.
 
-Парсер для сайта HeadHunter.ru.
+## 💾 Database
 
-**Особенности:**
-
-- Автоматическое закрытие всплывающих окон
-- Навигация по страницам результатов
-- Парсинг всех карточек вакансий на странице
-- Извлечение детальной информации с каждой страницы вакансии
-
-**Извлекаемые данные:**
-
-- Название вакансии
-- Зарплата
-- Компания
-- Опыт работы
-- График работы
-- Формат работы (удаленно/офис)
-- Тип занятости
-- Описание вакансии
-
-### SuperJob Parser (`superjob_parser.py`)
-
-Парсер для сайта SuperJob.ru.
-
-### Zarplata Parser (`zarplata_parser.py`)
-
-Парсер для сайта Zarplata.ru.
-
-## 💾 База данных
-
-### Модели данных
-
-#### Job (Профессия)
-
-Нормализованное название профессии, к которой привязаны вакансии.
-
-| Поле       | Тип         | Описание           |
-| ---------- | ----------- | ------------------ |
-| id         | Integer     | Первичный ключ     |
-| name       | String(255) | Название профессии |
-| created_at | DateTime    | Дата создания      |
-| updated_at | DateTime    | Дата обновления    |
-
-#### Vacancy (Вакансия)
-
-Конкретная вакансия с сайта.
-
-| Поле          | Тип          | Описание                                         |
-| ------------- | ------------ | ------------------------------------------------ |
-| id            | Integer      | Первичный ключ                                   |
-| job_id        | ForeignKey   | Связь с Job                                      |
-| name          | String(500)  | Название вакансии                                |
-| website_name  | String(255)  | Название сайта (hh.ru, superjob.ru, zarplata.ru) |
-| salary        | String(500)  | Зарплата (текст)                                 |
-| website_url   | String(1000) | URL вакансии                                     |
-| original_text | Text         | Полный текст описания                            |
-| created_at    | DateTime     | Дата создания                                    |
-| updated_at    | DateTime     | Дата обновления                                  |
-
-#### Attributes (Атрибуты)
-
-Дополнительные атрибуты вакансии.
-
-| Поле              | Тип         | Описание          |
-| ----------------- | ----------- | ----------------- |
-| id                | Integer     | Первичный ключ    |
-| vacancy_id        | ForeignKey  | Связь с Vacancy   |
-| company_name      | String(500) | Название компании |
-| description       | Text        | Описание вакансии |
-| payment_frequency | String(500) | Частота выплат    |
-| experience        | String(500) | Требуемый опыт    |
-| employment_type   | String(500) | Тип занятости     |
-| hours             | String(500) | Рабочие часы      |
-| schedule          | String(500) | График работы     |
-| work_format       | String(500) | Формат работы     |
-| skills            | JSON        | Навыки (массив)   |
-| created_at        | DateTime    | Дата создания     |
-| updated_at        | DateTime    | Дата обновления   |
-
-### Схема базы данных
+### Data Models
 
 ```
 Job (1) ──< (N) Vacancy (1) ──< (N) Attributes
 ```
 
-- Одна профессия (Job) может иметь множество вакансий (Vacancy)
-- Одна вакансия (Vacancy) может иметь множество атрибутов (Attributes)
+- **`Job`**: Normalized profession title (`id`, `name`, `created_at`, `updated_at`).
+- **`Vacancy`**: Individual listing linked to a `Job` (`id`, `job_id`, `name`, `website_name`, `salary`, `website_url`, `original_text`, timestamps).
+- **`Attributes`**: Structured attributes linked to a `Vacancy` (`company_name`, `description`, `payment_frequency`, `experience`, `employment_type`, `hours`, `schedule`, `work_format`, `skills` JSON array).
 
-### Миграции
-
-Проект использует Aerich для управления миграциями:
+### Migrations (Aerich)
 
 ```bash
-# Создание миграции
-python run aerich migrate
-
-# Применение миграций
-python run aerich upgrade
-
-# Откат миграции
-python run aerich downgrade
+aerich migrate
+aerich upgrade
+aerich downgrade
 ```
 
-### Volumes
+## 📝 Configuration
 
-- `./parser_lab.sqlite:/app/parser_lab.sqlite` — база данных
-- `./browse_fingerprints:/app/browse_fingerprints` — профили браузеров для парсинга
+Settings are managed in `src/core/config.py` and can be overridden via environment variables:
 
-### Логирование
+| Variable                | Description                        | Default               |
+| ----------------------- | ---------------------------------- | --------------------- |
+| `DEBUG`                 | Debug mode                         | `False`               |
+| `ENVIRONMENT`           | Environment (`dev`/`prod`)         | `dev`                 |
+| `APP_VERSION`           | Application version                | `0.1.0`               |
+| `DATABASE__SQLITE_PATH` | Path to SQLite database            | `./parser_lab.sqlite` |
+| `DATABASE__HOST`        | PostgreSQL host (optional)         | `None`                |
+| `DATABASE__PORT`        | PostgreSQL port (optional)         | `None`                |
+| `DATABASE__USER`        | PostgreSQL user (optional)         | `None`                |
+| `DATABASE__PASSWORD`    | PostgreSQL password (optional)     | `None`                |
+| `DATABASE__NAME`        | PostgreSQL database name (optional)| `None`                |
 
-Проект использует структурированное логирование через `structlog`. Логи настраиваются в `src/core/logger_setup.py`.
-
-Уровни логирования:
-
-- `DEBUG` — детальная отладочная информация
-- `INFO` — общая информация о работе
-- `WARNING` — предупреждения
-- `ERROR` — ошибки
-
-SQL-запросы отключены в продакшене (уровень WARNING для Tortoise ORM).
-
-## 📝 Конфигурация
-
-Настройки приложения находятся в `src/core/config.py` и могут быть переопределены через переменные окружения:
-
-| Переменная              | Описание                              | По умолчанию          |
-| ----------------------- | ------------------------------------- | --------------------- |
-| `DEBUG`                 | Режим отладки                         | `False`               |
-| `ENVIRONMENT`           | Окружение (dev/prod)                  | `dev`                 |
-| `APP_VERSION`           | Версия приложения                     | `0.1.0`               |
-| `DATABASE__SQLITE_PATH` | Путь к SQLite БД                      | `./parser_lab.sqlite` |
-| `DATABASE__HOST`        | Хост PostgreSQL (опционально)         | `None`                |
-| `DATABASE__PORT`        | Порт PostgreSQL (опционально)         | `None`                |
-| `DATABASE__USER`        | Пользователь PostgreSQL (опционально) | `None`                |
-| `DATABASE__PASSWORD`    | Пароль PostgreSQL (опционально)       | `None`                |
-| `DATABASE__NAME`        | Имя БД PostgreSQL (опционально)       | `None`                |
-
-Если указаны все параметры PostgreSQL, приложение автоматически переключится на PostgreSQL вместо SQLite.
-
-## 🎨 UI
-
-Веб-интерфейс реализован на чистом HTML/CSS/JavaScript без использования фреймворков.
-
-**Особенности:**
-
-- Адаптивный дизайн
-- Поиск в реальном времени
-- Карточки вакансий с детальной информацией
-- Плавные анимации
-- Адаптивный дизайн для мобильных устройств
+If all PostgreSQL parameters are provided, the application automatically switches from SQLite to PostgreSQL.
